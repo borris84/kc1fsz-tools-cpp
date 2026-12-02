@@ -226,10 +226,13 @@ bool equalIPAddr(const sockaddr& a0, const sockaddr& a1) {
         return ((sockaddr_in*)&a0)->sin_addr.s_addr == 
                ((sockaddr_in*)&a1)->sin_addr.s_addr;
     else if (a0.sa_family == AF_INET6)
-        // These addresses are unsigned char[16]
-        return strcmp(
-            (const char*)((sockaddr_in6*)&a0)->sin6_addr.s6_addr, 
-            (const char*)((sockaddr_in6*)&a1)->sin6_addr.s6_addr
+        // These addresses are unsigned char[16]. NOTE: They are binary, so 
+        // all 16 bytes must be compared (strcmp() stops at the first zero 
+        // byte, which makes different addresses look equal).
+        return memcmp(
+            ((sockaddr_in6*)&a0)->sin6_addr.s6_addr, 
+            ((sockaddr_in6*)&a1)->sin6_addr.s6_addr,
+            sizeof(in6_addr)
             ) == 0;
     else
         assert(false);
@@ -246,10 +249,11 @@ bool equalIPAddrAndPort(const sockaddr& a0, const sockaddr& a1) {
                ((sockaddr_in*)&a0)->sin_port == 
                ((sockaddr_in*)&a1)->sin_port;
     else if (a0.sa_family == AF_INET6)
-        // These addresses are unsigned char[16]
-        return strcmp(
-            (const char*)((sockaddr_in6*)&a0)->sin6_addr.s6_addr, 
-            (const char*)((sockaddr_in6*)&a1)->sin6_addr.s6_addr
+        // These addresses are unsigned char[16] (compared in full, see above)
+        return memcmp(
+            ((sockaddr_in6*)&a0)->sin6_addr.s6_addr, 
+            ((sockaddr_in6*)&a1)->sin6_addr.s6_addr,
+            sizeof(in6_addr)
             ) == 0 &&
             ((sockaddr_in6*)&a0)->sin6_port == 
             ((sockaddr_in6*)&a1)->sin6_port;
